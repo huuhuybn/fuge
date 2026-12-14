@@ -757,3 +757,61 @@ td {
     margin-bottom: 1rem;
 }
 
+
+
+/* ===== Show every grade column: compact table, visible scrollbar, sticky name columns ===== */
+.table-wrapper {
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.table-wrapper::-webkit-scrollbar {
+    display: block;
+    height: 8px;
+}
+
+#gradesTable th,
+#gradesTable td {
+    padding: 0.4rem 0.15rem;
+}
+
+#gradesTable thead th {
+    text-align: center;
+    font-size: 0.68rem;
+    letter-spacing: 0;
+}
+
+#gradesTable td:nth-child(n+3) {
+    text-align: center;
+}
+
+#gradesTable .grade-input {
+    width: 2.3rem;
+    padding: 0.2rem 0.05rem;
+}
+
+/* Keep Roll Number + Full Name visible while scrolling sideways */
+#gradesTable th:nth-child(1),
+#gradesTable td:nth-child(1),
+#gradesTable th:nth-child(2),
+#gradesTable td:nth-child(2) {
+    position: sticky;
+    background: #14142b;
+    z-index: 2;
+    text-align: left;
+    padding-left: 0.5rem;
+}
+
+#gradesTable th:nth-child(1),
+#gradesTable td:nth-child(1) {
+    left: 0;
+    min-width: 4.9rem;
+}
+
+#gradesTable th:nth-child(2),
+#gradesTable td:nth-child(2) {
+    left: 4.9rem;
+    max-width: 8.2rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

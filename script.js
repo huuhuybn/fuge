@@ -138,6 +138,34 @@ document.addEventListener('DOMContentLoaded', () => {
             .toUpperCase();
     }
 
+    // --- Standard grade columns (so every column is always visible) ---
+    const STANDARD_GRADE_LABELS = [
+        ...[1, 2, 3, 4].map(n => `[Đánh giá quá trình]Quiz ${n}`),
+        ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => `[Đánh giá quá trình]Lab ${n}`),
+        '[Đánh giá quá trình]Đánh giá Assignment GĐ 1',
+        '[Đánh giá quá trình]Đánh giá Assignment GĐ 2',
+        '[Đánh giá cuối học phần]Bảo vệ Assignment'
+    ];
+
+    // Sort key: process grades before final-exam grades; Quiz < Lab < Assignment < other; then by number
+    function gradeLabelSortKey(label) {
+        const isFinal = label.includes('[Đánh giá cuối học phần]') ? 1 : 0;
+        const plain = label.replace(/\[[^\]]*\]/g, '').trim();
+        let group = 3;
+        if (/^Quiz/i.test(plain)) group = 0;
+        else if (/^Lab/i.test(plain)) group = 1;
+        else if (/Assignment|ASM/i.test(plain)) group = 2;
+        const num = parseInt((plain.match(/(\d+)\s*$/) || [])[1] || '0', 10);
+        return [isFinal, group, num];
+    }
+
+    function sortGradeLabels(labels) {
+        return labels
+            .map((label, i) => ({ label, i, key: gradeLabelSortKey(label) }))
+            .sort((a, b) => (a.key[0] - b.key[0]) || (a.key[1] - b.key[1]) || (a.key[2] - b.key[2]) || (a.i - b.i))
+            .map(x => x.label);
+    }
+
     function parseAndDisplayXML(xmlString) {
         const parser = new DOMParser();
         const xmlDoc = parser.parseFromString(xmlString, "text/xml");
@@ -192,6 +220,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             });
         });
+
+        // --- Always show the full standard set of grade columns, in logical order ---
+        // (Quiz 1-4, Lab 1-8, Assignment GĐ 1/2, Bảo vệ). Components that are not in the
+        // file yet are added as empty (nil) grades by the normalization step below.
+        STANDARD_GRADE_LABELS.forEach(name => {
+            if (!seenLabels.has(name)) {
+                seenLabels.add(name);
+                globalGradeLabels.push(name);
+            }
+        });
+        globalGradeLabels = sortGradeLabels(globalGradeLabels);
 
         // --- NORMALIZE: Add missing GradeComponents to ALL students ---
         // This ensures every student has a complete grade schema
@@ -336,7 +375,8 @@ QK: ${_d}
         const displayLabels = gradeLabels.map(label => {
             return label.replace(/\[Đánh giá quá trình\]/g, '')
                 .replace(/\[Đánh giá cuối học phần\]/g, '')
-                .replace(/Đánh giá Assignment/g, '')
+                .replace(/Đánh giá Assignment/g, 'ASM')
+                .replace(/Bảo vệ Assignment/g, 'Bảo vệ ASM')
                 .trim();
         });
 
